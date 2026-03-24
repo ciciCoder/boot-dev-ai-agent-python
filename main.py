@@ -4,6 +4,7 @@ from google import genai
 from google.genai import types
 from argparse import ArgumentParser
 from prompts import system_prompt
+from call_function import available_functions
 
 def get_prompt():
   parser = ArgumentParser(description="Chatbot")
@@ -24,14 +25,16 @@ def main():
       contents=messages,
       config=types.GenerateContentConfig(
         system_instruction=system_prompt, 
-        temperature=0
+        temperature=0,
+        tools=[available_functions]
       )
   )
   if response.usage_metadata is None: raise RuntimeError("response.usage_metadata is None")
   if args.verbose:
     print("Prompt tokens:", response.usage_metadata.prompt_token_count)
     print("Response tokens:", response.usage_metadata.candidates_token_count)
-  print(response.text)
+  for function_call in response.function_calls:
+    print(f"Calling function: {function_call.name}({function_call.args})")
 
 if __name__ == "__main__":
   load_dotenv()
