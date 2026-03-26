@@ -1,6 +1,26 @@
 import subprocess
-from subprocess import CompletedProcess
 import os
+from subprocess import CompletedProcess
+from google.genai import types
+
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Executes a Python file within a restricted working directory, ensuring it exists and is valid, optionally passing arguments, and returning its stdout/stderr output or any execution errors.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="the relative path to the target Python file (from the working directory) to be executed.",
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                description="an optional list of command-line arguments passed to the Python script during execution. (default is None)",
+                items=types.Schema(type=types.Type.STRING)
+            ),
+        },
+    ),
+)
 
 
 def completed_process_output_string(completed_process: CompletedProcess[str]):
